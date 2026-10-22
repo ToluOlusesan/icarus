@@ -1,0 +1,50 @@
+import JSZip from 'jszip';
+import type { Asset, Variant } from '../types';
+
+function save(href: string, filename: string) {
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+const variantsOf = (asset: Asset) =>
+  [...new Map(([asset.light, asset.dark].filter(Boolean) as Variant[]).map((v) => [v.url, v])).values()];
+
+/** Download every file an asset has — one per theme. */
+export function downloadAsset(asset: Asset) {
+  variantsOf(asset).forEach((v, i) => setTimeout(() => save(v.url, v.file), i * 300));
+}
+
+/**
+ * Bundle assets into a zip client-side — the classic handoff format. Files keep
+ * their on-disk layout inside the product folder
+ * (`icons/lightmode/finance/wallet.png`), so a zip round-trips back into
+ * images/ unchanged.
+ *
+ * PNGs are already compressed, so entries are STORED rather than deflated —
+ * same size, a fraction of the time. Fetches run a few at a time so a few
+ * hundred files don't stampede the network, and `onProgress` gets 0–1.
+ */
+export async function downloadZip(assets: Asset[], filename: string, onProgress?: (p: number) => void) {
+  const zip = new JSZip();
+  const jobs = assets.flatMap(variantsOf);
+  let done = 0;
+  const queue = [...jobs];
+  await Promise.all(
+    Array.from({ length: 6 }, async () => {
+      for (let v; (v = queue.shift()); ) {
+        const r = await fetch(v.url);
+        if (!r.ok) throw new Error(`${v.path}: ${r.status}`);
+        zip.file(v.path, await r.blob(), { compression: 'STORE' });
+        onProgress?.((++done / jobs.length) * 0.9);
+      }
+    }),
+  );
+  const blob = await zip.generateAsync({ type: 'blob' }, (m) => onProgress?.(0.9 + (m.percent / 100) * 0.1));
+  const url = URL.createObjectURL(blob);
+  save(url, filename);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E4FAFB"/>
+      <stop offset="1" stop-color="#A9E6EB"/>
+    </linearGradient>
+    <linearGradient id="glyph" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EAF7F8"/>
+    </linearGradient>
+  </defs>
+  <!-- plate: a thick tile, its side faces drawn as stacked offsets -->
+  <rect x="17" y="19" width="68" height="68" rx="15" fill="#5BBFC7"/>
+  <rect x="16" y="17.5" width="68" height="68" rx="15" fill="#7ED0D6"/>
+  <rect x="15" y="15" width="68" height="68" rx="15" fill="url(#plate)"/>
+  <!-- the Rise "r", lifted off the plate -->
+  <g transform="translate(36.5 22.4) scale(3.5)">
+    <path d="M3.11696 6.43262L3.01629 1.33431H0.046875V14.6883H3.11696V9.43467C3.19245 5.37155 4.70232 4.05168 8.75382 3.79288V1.12727C5.13012 1.12727 3.7964 2.55066 3.21761 6.43262H3.11696Z" fill="#2E9AA4" transform="translate(.7 .9)"/>
+    <path d="M3.11696 6.43262L3.01629 1.33431H0.046875V14.6883H3.11696V9.43467C3.19245 5.37155 4.70232 4.05168 8.75382 3.79288V1.12727C5.13012 1.12727 3.7964 2.55066 3.21761 6.43262H3.11696Z" fill="#5AB7BF" transform="translate(.45 .55)"/>
+    <path d="M3.11696 6.43262L3.01629 1.33431H0.046875V14.6883H3.11696V9.43467C3.19245 5.37155 4.70232 4.05168 8.75382 3.79288V1.12727C5.13012 1.12727 3.7964 2.55066 3.21761 6.43262H3.11696Z" fill="#9AD6DB" transform="translate(.2 .25)"/>
+    <path d="M3.11696 6.43262L3.01629 1.33431H0.046875V14.6883H3.11696V9.43467C3.19245 5.37155 4.70232 4.05168 8.75382 3.79288V1.12727C5.13012 1.12727 3.7964 2.55066 3.21761 6.43262H3.11696Z" fill="url(#glyph)"/>
+  </g>
+</svg>
