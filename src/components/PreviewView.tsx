@@ -10,7 +10,7 @@ import { downloadAsset } from '../lib/download';
 import { copyAssetPng } from '../lib/images';
 import type { FlagsApi } from '../lib/flags';
 import { FlagModal } from './FlagModal';
-import { PreviewPanel, type View } from './PreviewPanel';
+import { PreviewPanel } from './PreviewPanel';
 import { DeviceMockup } from './device/DeviceMockup';
 import { DEVICE_FRAMES, RulerPanel } from './frames/Frames';
 import { CANVAS_FRAMES } from './frames/Boards';
@@ -74,19 +74,18 @@ export function PreviewView({
   const paired = selected ? isPaired(selected) : false;
   const assets = selected ? assetsOf(product, selected.collection) : [];
 
-  // Single images sit on one ground (shared with the library); pairs can show
-  // both themes side by side or either one alone.
-  const [ground, setGround] = useGround(product, selected?.collection);
-  const [view, setView] = useState<View>('both');
-  const modes: Mode[] = paired ? (view === 'both' ? BOTH : [view]) : [ground];
+  // Pairs always show both themes; single images use the ground picked in the library.
+  const [ground] = useGround(product, selected?.collection);
+  const modes: Mode[] = paired ? BOTH : [ground];
 
   const { stageRef, pairRef, scale } = useStageFit(selected != null, `${fdef.kind}:${modes.join()}`);
   const { flags, flag, unflag } = flagsApi;
   const [flagging, setFlagging] = useState(false);
   const [copied, setCopied] = useState<{ mode: Mode; ok: boolean } | null>(null);
 
-  /** Hero-art placement, driven by the on-board gizmo and the panel controls. */
+  /** Hero-art placement, driven by the on-board gizmo (and [ ] , . 0 keys). */
   const [art, setArt] = useState<ArtTransform>(IDENTITY_TRANSFORM);
+  const isMoved = art.x !== 0 || art.y !== 0 || art.rot !== 0 || art.scale !== 1;
 
   function step(dir: 1 | -1) {
     if (assets.length === 0) return;
@@ -161,13 +160,7 @@ export function PreviewView({
         product={product}
         selected={selected}
         paired={paired}
-        frameKind={fdef.kind}
-        view={view}
-        onView={setView}
         ground={ground}
-        onGround={setGround}
-        art={art}
-        onArt={setArt}
         flag={activeFlag}
         onSelect={onSelect}
         onStep={step}
@@ -221,9 +214,9 @@ export function PreviewView({
           ) : (
             <>
               {paired
-                ? modes.length === 2
+                ? selected.light && selected.dark
                   ? 'Light + Dark'
-                  : `${modes[0] === 'light' ? 'Light' : 'Dark'} only`
+                  : `${selected.light ? 'Light' : 'Dark'} only`
                 : `${ground === 'light' ? 'Light' : 'Dark'} ground`}
               {fdef.kind === 'device' && (
                 <>
@@ -232,6 +225,11 @@ export function PreviewView({
                 </>
               )}
             </>
+          )}
+          {isMoved && (
+            <button className="stage__reset" onClick={() => setArt(IDENTITY_TRANSFORM)}>
+              Reset art
+            </button>
           )}
         </div>
 
