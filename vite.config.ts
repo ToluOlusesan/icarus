@@ -17,6 +17,8 @@ export default defineConfig(async () => {
       rollupOptions: { maxParallelFileOps: 4 },
       // the app bundle is one ~500 kB chunk by design (icons + catalog); not a problem
       chunkSizeWarningLimit: 700,
+      // ~1,000 output files: skip gzip-sizing each one (it only feeds the log)
+      reportCompressedSize: false,
     },
     plugins: [
       react(),
