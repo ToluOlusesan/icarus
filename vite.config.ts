@@ -1,7 +1,13 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { originals } from './vite-plugin-originals';
 
-export default defineConfig(async () => {
+export default defineConfig(async ({ mode }) => {
+  // Where the full-resolution originals are served from. Unset: copied into
+  // dist/images/ and served by the site itself. Set: left out of the build
+  // and loaded from that host (see vite-plugin-originals.ts).
+  const { VITE_ORIGINALS_BASE } = loadEnv(mode, process.cwd(), 'VITE_');
+
   // Keep the build inside a small CI container. Generating ~500 thumbnails
   // with libvips' defaults (one thread per core, 20 files in flight) peaked at
   // ~1.4 GB, enough for a 1 GB build box to kill the process. libvips reads
@@ -22,6 +28,7 @@ export default defineConfig(async () => {
     },
     plugins: [
       react(),
+      originals({ external: Boolean(VITE_ORIGINALS_BASE) }),
       // Generates the low-res display thumbnails (?format=webp&w=…) at build
       // time; originals stay untouched for downloads and the zip.
       //

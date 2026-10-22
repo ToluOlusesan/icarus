@@ -13,9 +13,23 @@ function save(href: string, filename: string) {
 const variantsOf = (asset: Asset) =>
   [...new Map(([asset.light, asset.dark].filter(Boolean) as Variant[]).map((v) => [v.url, v])).values()];
 
-/** Download every file an asset has — one per theme. */
-export function downloadAsset(asset: Asset) {
-  variantsOf(asset).forEach((v, i) => setTimeout(() => save(v.url, v.file), i * 300));
+/**
+ * Download every file an asset has — one per theme. Files are fetched and
+ * saved from a blob: browsers ignore `download` on cross-origin links, which
+ * is what originals become when they're hosted outside the site.
+ */
+export async function downloadAsset(asset: Asset) {
+  for (const v of variantsOf(asset)) {
+    try {
+      const r = await fetch(v.url);
+      if (!r.ok) throw new Error(`${v.path}: ${r.status}`);
+      const href = URL.createObjectURL(await r.blob());
+      save(href, v.file);
+      setTimeout(() => URL.revokeObjectURL(href), 4000);
+    } catch {
+      save(v.url, v.file); // fall back to a plain link — at worst it opens in a tab
+    }
+  }
 }
 
 /**

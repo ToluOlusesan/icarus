@@ -90,8 +90,23 @@ migration.
 `npm run build` produces a static `dist/` with relative paths, so it can be
 hosted anywhere. The build tags the entry script `data-cfasync="false"` so
 Cloudflare's Rocket Loader (on by default behind Brimble) doesn't blank the
-page. Originals are copied byte-for-byte; only the on-screen WebP thumbnails
-are generated (see the `imagetools` note in `vite.config.ts`).
+page.
+
+**Where the originals live.** The full-resolution files (~280 MB) never go
+through Vite. By default they're copied byte-for-byte into `dist/images/`, and
+the site serves them itself. Brimble can't publish that much inside its
+300-second deployment limit, so on Brimble set
+
+```
+VITE_ORIGINALS_BASE=https://<host that serves this repo's images/ folder>
+```
+
+as an environment variable (or in a committed `.env.production`). The build
+then leaves the originals out and publishes only the app and the on-screen
+thumbnails (~10 MB). The originals are requested as
+`<VITE_ORIGINALS_BASE>/images/<product>/…`, so any host that mirrors the
+`images/` folder works, provided it sends `Access-Control-Allow-Origin` (copy,
+download and zip all fetch the files).
 
 ## History
 
