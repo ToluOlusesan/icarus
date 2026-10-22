@@ -94,19 +94,35 @@ page.
 
 **Where the originals live.** The full-resolution files (~280 MB) never go
 through Vite. By default they're copied byte-for-byte into `dist/images/`, and
-the site serves them itself. Brimble can't publish that much inside its
-300-second deployment limit, so on Brimble set
+the site serves them itself. That's too much for Brimble to publish inside its
+300-second deployment limit, so in production they come from a public
+**Supabase Storage** bucket instead, and the site publishes only the app and
+its thumbnails (~10 MB).
 
-```
-VITE_ORIGINALS_BASE=https://<host that serves this repo's images/ folder>
-```
+One-time setup:
 
-as an environment variable (or in a committed `.env.production`). The build
-then leaves the originals out and publishes only the app and the on-screen
-thumbnails (~10 MB). The originals are requested as
-`<VITE_ORIGINALS_BASE>/images/<product>/…`, so any host that mirrors the
-`images/` folder works, provided it sends `Access-Control-Allow-Origin` (copy,
-download and zip all fetch the files).
+1. In a Supabase project (the one used for review flags is fine), copy the
+   project URL and the **service_role** (or `sb_secret_…`) key from
+   *Project Settings → API* into `.env.local`:
+
+   ```
+   SUPABASE_URL=https://<project>.supabase.co
+   SUPABASE_SERVICE_ROLE_KEY=<secret key>
+   ```
+
+2. `npm run sync:originals`. This creates a public `originals` bucket and
+   uploads `images/` (about 275 MB the first time). At the end it prints the
+   value for step 3.
+3. On Brimble, add the environment variable it printed, then redeploy:
+
+   ```
+   VITE_ORIGINALS_BASE=https://<project>.supabase.co/storage/v1/object/public/originals
+   ```
+
+After that, **whenever images change, run `npm run sync:originals` before
+pushing.** It only uploads new or changed files; add `--prune` to also delete
+removed ones, or `--dry` to preview. The service key stays in `.env.local` and
+is never part of the site.
 
 ## History
 

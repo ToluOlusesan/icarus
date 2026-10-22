@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
+// shared with scripts/sync-originals.mjs, so the site and the bucket list the same files
+import { IMAGE_FILE, listOriginals } from './scripts/originals-list.mjs';
 
 /**
  * The full-resolution library files, kept out of Vite's asset pipeline.
@@ -23,22 +25,6 @@ import type { Plugin } from 'vite';
  */
 const VIRTUAL = 'virtual:icarus-originals';
 const RESOLVED = '\0' + VIRTUAL;
-const IMG = /\.(png|jpe?g|svg|webp|gif|avif)$/i;
-
-function listOriginals(imagesDir: string): string[] {
-  const out: string[] = [];
-  const walk = (dir: string) => {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, e.name);
-      if (e.isDirectory()) walk(p);
-      else if (IMG.test(e.name)) out.push(path.relative(imagesDir, p).split(path.sep).join('/'));
-    }
-  };
-  walk(imagesDir);
-  // brand/ art is bundled separately (see src/lib/brand.ts)
-  return out.filter((rel) => rel.split('/')[1] !== 'brand').sort();
-}
-
 export function originals({ external }: { external: boolean }): Plugin {
   let imagesDir = '';
   let outDir = '';
@@ -57,7 +43,7 @@ export function originals({ external }: { external: boolean }): Plugin {
     },
     configureServer(server) {
       const refresh = (file: string) => {
-        if (!path.resolve(file).startsWith(imagesDir) || !IMG.test(file)) return;
+        if (!path.resolve(file).startsWith(imagesDir) || !IMAGE_FILE.test(file)) return;
         const mod = server.moduleGraph.getModuleById(RESOLVED);
         if (mod) server.moduleGraph.invalidateModule(mod);
         server.ws.send({ type: 'full-reload' });

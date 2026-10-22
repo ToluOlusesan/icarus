@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build --logLevel warn && node scripts/report-dist.mjs",
     "preview": "vite preview",
     "optimize": "node scripts/optimize.mjs",
-    "check:assets": "node scripts/check-assets.mjs"
+    "check:assets": "node scripts/check-assets.mjs",
+    "sync:originals": "node scripts/sync-originals.mjs"
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.0.20",
