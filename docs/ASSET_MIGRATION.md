@@ -156,6 +156,13 @@ until anyone holding an old filename has caught up.
 | `Hisa/Hisa 3.0/Updated (Feedback)/Headphones.png` | `hisa/icons/lightmode/interface/headphones.png` |
 | `Hisa/Hisa 3.0/Updated (Feedback)/DarkMode/Headphones - Dark.png` | `hisa/icons/darkmode/interface/headphones-dark.png` |
 
+## Later renames
+
+- `rise/app-icons/*/cloud-error*.png` → `unable-to-fetch*.png` (back to the
+  original "Unable to Fetch" name). Brimble's deploy log flags any line
+  containing "error" — these filenames tripped it. `npm run check:assets` now
+  rejects such names.
+
 ## Renamed files
 
 Rise files kept their names and are omitted.

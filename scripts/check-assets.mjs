@@ -10,6 +10,7 @@
  *    one shape keeps the grid and downloads consistent)
  *  - a paired collection where a light file has no dark twin, or vice versa
  *  - two files that resolve to the same asset id
+ *  - a filename containing "error", "fail" etc. (deploy logs flag those lines)
  * Warnings:
  *  - a PNG that hasn't been through `npm run optimize` yet
  */
@@ -20,6 +21,9 @@ import sharp from 'sharp';
 const ROOT = 'images';
 const IMG = /\.(png|jpe?g|svg|webp|gif|avif)$/i;
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+// Brimble's deploy log flags any line containing these words as a build error,
+// and filenames end up in that log — so keep them out of asset names.
+const ALARM = /error|fail|fatal|exception|panic|warn/i;
 const PRODUCTS = fs.readdirSync(ROOT, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
 
 const errors = [];
@@ -44,6 +48,7 @@ for (const product of PRODUCTS) {
     }
     const name = parts.at(-1);
     const stem = name.slice(0, name.lastIndexOf('.'));
+    if (ALARM.test(stem)) errors.push(`${file}: "${stem.match(ALARM)[0]}" in a filename reads as a failure in deploy logs — rename it`);
     if (!KEBAB.test(stem)) errors.push(`${file}: rename to kebab-case, e.g. "${stem.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}"`);
 
     const [collection, ...rest] = parts.slice(0, -1);
