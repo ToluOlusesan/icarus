@@ -39,6 +39,123 @@ until anyone holding an old filename has caught up.
   Rise logo's own "r" — no 3D render of the concept tile was found; drop a
   `tile.jpg` into `images/rise/brand/` to replace it.
 
+## Second intake — 2026-10-22
+
+88 more files, paths relative to `Documents/RISE/2026/`.
+
+- **Rise · The Ascent** (new collection, 43): the campaign's stills only —
+  objects, rosettes, glass discs, scene renders, posters, banners and type /
+  marks. Left out: animation frame sequences (`Animations/`, `Rotating Disc/`,
+  `assets/frames/`), After Effects projects, `assets/models/`, the two
+  `drop_img_*` / `pasted_img_*` mood references, and PNG copies of marks that
+  also exist as SVG.
+- **Rise · Pitch deck** (new collection, 16): orange and teal glass tiles as
+  groups, plus `desktop.png`.
+- **Rise · Backoffice** (22): fills the empty collection. The Hisa-purple
+  variants from that folder are kept here with a `-hisa` suffix.
+  `Backoffice icon-maybe.png` and `Interest maybe.png` came in as
+  `bank-draft` / `interest-draft` and are flagged in `flags.json` for a
+  decision.
+- **Hisa · Social media** (new collection, 5).
+- **Hisa · Updated (Feedback)**: compared pixel-by-pixel against the bank —
+  155 of 158 files are identical, so nothing was replaced. `Headphones` (+ dark)
+  is new and joins `icons/…/interface/`; `Convertter.png` is a byte-identical
+  copy of `Converter.png` and was skipped.
+- Compression: `optimize-report-pass3.md` — 201.5 MB → 49.2 MB, worst palette
+  RMSE 2.65. `glass-discs-5.png` is nearly opaque and the encoder would drop
+  its alpha, so it is kept as the original.
+
+| was | is now |
+| --- | --- |
+| `The Ascent/Deliverables/Double Coins.png` | `rise/the-ascent/objects/double-coins.png` |
+| `The Ascent/Deliverables/Gold naira coin.png` | `rise/the-ascent/objects/naira-coin-gold.png` |
+| `The Ascent/Deliverables/Silver naira coin.png` | `rise/the-ascent/objects/naira-coin-silver.png` |
+| `The Ascent/Deliverables/Keyholder.png` | `rise/the-ascent/objects/keyholder.png` |
+| `The Ascent/Deliverables/Vault-Gold.png` | `rise/the-ascent/objects/vault-gold.png` |
+| `The Ascent/Deliverables/Vault-Silver.png` | `rise/the-ascent/objects/vault-silver.png` |
+| `The Ascent/ID/ID-01.png` | `rise/the-ascent/objects/rosette-blue.png` |
+| `The Ascent/ID/ID-02.png` | `rise/the-ascent/objects/rosette-teal.png` |
+| `The Ascent/ID/ID-03.png` | `rise/the-ascent/objects/rosette-orange.png` |
+| `The Ascent/ID/ID-04.png` | `rise/the-ascent/objects/rosette-purple.png` |
+| `The Ascent/Deliverables/Glass Discs/1.png` | `rise/the-ascent/glass-discs/glass-discs-1.png` |
+| `The Ascent/Deliverables/Glass Discs/2.png` | `rise/the-ascent/glass-discs/glass-discs-2.png` |
+| `The Ascent/Deliverables/Glass Discs/3.png` | `rise/the-ascent/glass-discs/glass-discs-3.png` |
+| `The Ascent/Deliverables/Glass Discs/3a.png` | `rise/the-ascent/glass-discs/glass-discs-3-alt.png` |
+| `The Ascent/Deliverables/Glass Discs/4.png` | `rise/the-ascent/glass-discs/glass-discs-4.png` |
+| `The Ascent/Deliverables/Glass Discs/5.png` | `rise/the-ascent/glass-discs/glass-discs-5.png` |
+| `The Ascent/Deliverables/Glass Discs/5a.png` | `rise/the-ascent/glass-discs/glass-discs-5-alt.png` |
+| `The Ascent/a.png` | `rise/the-ascent/glass-discs/glass-discs-clear.png` |
+| `The Ascent/b.png` | `rise/the-ascent/glass-discs/glass-discs-clear-2.png` |
+| `The Ascent/aaa.png` | `rise/the-ascent/glass-discs/glass-disc-spiral.png` |
+| `The Ascent/Discs/2a.png` | `rise/the-ascent/glass-discs/glass-disc-arcs.png` |
+| `The Ascent/Renders/1.png` | `rise/the-ascent/scenes/stage-rays.png` |
+| `The Ascent/Renders/1a.png` | `rise/the-ascent/scenes/stage-rays-lit.png` |
+| `The Ascent/Renders/2.png` | `rise/the-ascent/scenes/glass-slabs.png` |
+| `The Ascent/Renders/3.png` | `rise/the-ascent/scenes/glass-circles.png` |
+| `The Ascent/Renders/3(Text).png` | `rise/the-ascent/scenes/glass-circles-titled.png` |
+| `The Ascent/Renders/3a.png` | `rise/the-ascent/scenes/glass-ribbon-light.png` |
+| `The Ascent/Deliverables/Background.png` | `rise/the-ascent/scenes/poster-rise-presents.png` |
+| `The Ascent/4.png` | `rise/the-ascent/scenes/poster-date.png` |
+| `The Ascent/Assets2/5.png` | `rise/the-ascent/scenes/poster-rise-teal.png` |
+| `The Ascent/Welcome banner.png` | `rise/the-ascent/banners/welcome-banner.png` |
+| `The Ascent/Stage banner.png` | `rise/the-ascent/banners/stage-banner.png` |
+| `The Ascent/Stage banner-1.png` | `rise/the-ascent/banners/stage-banner-titled.png` |
+| `The Ascent/Stage ban2ner.png` | `rise/the-ascent/banners/stage-banner-type-4k.png` |
+| `The Ascent/Banner Backgrounds.png` | `rise/the-ascent/banners/banner-background-4k.png` |
+| `The Ascent/B1.png` | `rise/the-ascent/banners/glimpse-banner-type.png` |
+| `The Ascent/Catch a glimpse into what's next for rise..svg` | `rise/the-ascent/type-and-marks/glimpse-headline.svg` |
+| `The Ascent/rise presents.svg` | `rise/the-ascent/type-and-marks/rise-presents.svg` |
+| `The Ascent/Assets2/Frame 1410099354.png` | `rise/the-ascent/type-and-marks/the-ascent-date-lockup.png` |
+| `The Ascent/Layer_1.png` | `rise/the-ascent/type-and-marks/keyholder-outline.png` |
+| `The Ascent/Assets2/Layer_1.svg` | `rise/the-ascent/type-and-marks/358-badge.svg` |
+| `The Ascent/Group.svg` | `rise/the-ascent/type-and-marks/358-badge-3d.svg` |
+| `The Ascent/Vector.svg` | `rise/the-ascent/type-and-marks/globe-outline.svg` |
+| `Pitch Deck Assets/Account Management.png` | `rise/pitch-deck/orange/account-management.png` |
+| `Pitch Deck Assets/API.png` | `rise/pitch-deck/orange/api.png` |
+| `Pitch Deck Assets/Foreign Exchange.png` | `rise/pitch-deck/orange/foreign-exchange.png` |
+| `Pitch Deck Assets/Loans.png` | `rise/pitch-deck/orange/loans.png` |
+| `Pitch Deck Assets/Regulatory.png` | `rise/pitch-deck/orange/regulatory.png` |
+| `Pitch Deck Assets/Treasury.png` | `rise/pitch-deck/orange/treasury.png` |
+| `Pitch Deck Assets/investments.png` | `rise/pitch-deck/orange/investments.png` |
+| `Pitch Deck Assets/Vault.png` | `rise/pitch-deck/orange/vault.png` |
+| `Pitch Deck Assets/Teal/Account Management.png` | `rise/pitch-deck/teal/account-management.png` |
+| `Pitch Deck Assets/Teal/API.png` | `rise/pitch-deck/teal/api.png` |
+| `Pitch Deck Assets/Teal/Foreign Exchange.png` | `rise/pitch-deck/teal/foreign-exchange.png` |
+| `Pitch Deck Assets/Teal/Loans.png` | `rise/pitch-deck/teal/loans.png` |
+| `Pitch Deck Assets/Teal/Regulatory.png` | `rise/pitch-deck/teal/regulatory.png` |
+| `Pitch Deck Assets/Teal/Treasury.png` | `rise/pitch-deck/teal/treasury.png` |
+| `Pitch Deck Assets/Teal/Investments.png` | `rise/pitch-deck/teal/investments.png` |
+| `Pitch Deck Assets/Desktop.png` | `rise/pitch-deck/desktop.png` |
+| `Backoffice/Add Customer.png` | `rise/backoffice/add-customer.png` |
+| `Backoffice/Hisa-Add.png` | `rise/backoffice/add-customer-hisa.png` |
+| `Backoffice/Alert(orange).png` | `rise/backoffice/alert-orange.png` |
+| `Backoffice/Alert(red).png` | `rise/backoffice/alert-red.png` |
+| `Backoffice/Alert(yellow).png` | `rise/backoffice/alert-yellow.png` |
+| `Backoffice/Alert-yellow.png` | `rise/backoffice/alert-yellow-circle.png` |
+| `Backoffice/Backoffice icon-Rise.png` | `rise/backoffice/backoffice-logo.png` |
+| `Backoffice/Backoffice icon-Rise-A.png` | `rise/backoffice/backoffice-logo-alt.png` |
+| `Backoffice/Backoffice icon-Rise-Negative.png` | `rise/backoffice/backoffice-logo-negative.png` |
+| `Backoffice/Backoffice icon-Hisa.png` | `rise/backoffice/backoffice-logo-hisa.png` |
+| `Backoffice/Backoffice icon-maybe.png` | `rise/backoffice/bank-draft.png` |
+| `Backoffice/Delete.png` | `rise/backoffice/delete.png` |
+| `Backoffice/Interest-1.png` | `rise/backoffice/interest.png` |
+| `Backoffice/Interest maybe.png` | `rise/backoffice/interest-draft.png` |
+| `Backoffice/Reactivate.png` | `rise/backoffice/reactivate.png` |
+| `Backoffice/Reject.png` | `rise/backoffice/reject.png` |
+| `Backoffice/Search.png` | `rise/backoffice/search.png` |
+| `Backoffice/Success(Green).png` | `rise/backoffice/success-green.png` |
+| `Backoffice/Success(Teal).png` | `rise/backoffice/success-teal.png` |
+| `Backoffice/Upload.png` | `rise/backoffice/upload.png` |
+| `Backoffice/Hisa-Upload.png` | `rise/backoffice/upload-hisa.png` |
+| `Backoffice/Weight.png` | `rise/backoffice/weight.png` |
+| `Hisa/Hisa 3.0/Social Media/About.png` | `hisa/social-media/about.png` |
+| `Hisa/Hisa 3.0/Social Media/IPO.png` | `hisa/social-media/ipo.png` |
+| `Hisa/Hisa 3.0/Social Media/Search-A.png` | `hisa/social-media/search-hisa.png` |
+| `Hisa/Hisa 3.0/Social Media/Search-B.png` | `hisa/social-media/search.png` |
+| `Hisa/Hisa 3.0/Social Media/Stocks.png` | `hisa/social-media/stocks.png` |
+| `Hisa/Hisa 3.0/Updated (Feedback)/Headphones.png` | `hisa/icons/lightmode/interface/headphones.png` |
+| `Hisa/Hisa 3.0/Updated (Feedback)/DarkMode/Headphones - Dark.png` | `hisa/icons/darkmode/interface/headphones-dark.png` |
+
 ## Renamed files
 
 Rise files kept their names and are omitted.

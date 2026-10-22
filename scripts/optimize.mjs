@@ -36,6 +36,7 @@ const roots = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--re
 const ROOTS = roots.length ? roots : ['images'];
 
 async function walk(dir) {
+  if ((await fs.stat(dir)).isFile()) return /\.png$/i.test(dir) ? [dir] : [];
   const out = [];
   for (const e of await fs.readdir(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
@@ -87,7 +88,9 @@ async function optimise(file) {
   const check = await sharp(best.buf).metadata();
   if (check.width !== meta.width || check.height !== meta.height) throw new Error(`${file}: dimensions changed`);
   // An opaque file's alpha channel is a constant 255, so dropping it is lossless.
-  if (!isOpaque && !check.hasAlpha) throw new Error(`${file}: alpha lost`);
+  // Nearly-opaque files (a few edge pixels at alpha ~240) can lose it too —
+  // that would change the art, so leave those untouched rather than fail.
+  if (!isOpaque && !check.hasAlpha) return { file, before, after: before, mode: 'kept original (encoder dropped alpha)' };
 
   if (best.buf.length >= before) return { file, before, after: before, mode: `${best.mode} — kept original (no gain)` };
   if (!dry) await fs.writeFile(file, best.buf);

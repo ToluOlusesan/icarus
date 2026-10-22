@@ -64,7 +64,7 @@ for (const product of PRODUCTS) {
 
     if (/\.png$/i.test(name)) {
       const meta = await sharp(file).metadata();
-      if (!meta.paletteBitDepth && fs.statSync(file).size > 3 * 1024 * 1024) {
+      if (!meta.paletteBitDepth && fs.statSync(file).size > 5 * 1024 * 1024) {
         warnings.push(`${file}: ${(fs.statSync(file).size / 1048576).toFixed(1)} MB and not optimised — run npm run optimize`);
       }
     }

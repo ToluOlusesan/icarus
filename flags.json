@@ -1,1 +1,12 @@
-{}
+{
+  "rise/backoffice/bank-draft": {
+    "by": "Icarus import",
+    "note": "Source file was “Backoffice icon-maybe.png” — confirm it's approved, then rename to bank.png and resolve.",
+    "at": "2026-10-22"
+  },
+  "rise/backoffice/interest-draft": {
+    "by": "Icarus import",
+    "note": "Source file was “Interest maybe.png” (alongside the final Interest-1.png) — keep or delete?",
+    "at": "2026-10-22"
+  }
+}

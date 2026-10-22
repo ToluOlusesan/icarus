@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DownloadSimple, FloppyDisk, MagnifyingGlass, Moon, Sun, Warning } from '@phosphor-icons/react';
-import type { Asset, Mode, ProductId } from '../types';
+import type { Asset, ProductId } from '../types';
 import { productDef, type CollectionDef } from '../lib/products';
 import { brandOf } from '../lib/brand';
 import { assetsOf, collectionsOf, groupsOf, isIncomplete } from '../lib/catalog';
 import { downloadZip } from '../lib/download';
 import { format } from '../lib/router';
-import { readPref, writePref } from '../lib/prefs';
+import { useGround } from '../lib/ground';
 import type { FlagsApi } from '../lib/flags';
 import { AssetCard } from './AssetCard';
 import { FlagModal } from './FlagModal';
@@ -38,8 +38,7 @@ export function LibraryView({
   const [flagging, setFlagging] = useState<Asset | null>(null);
   const [zip, setZip] = useState<number | null>(null);
   // Single images are judged on one ground; flip it to check the art on the other.
-  const groundKey = `icarus-ground-${product}`;
-  const [ground, setGround] = useState<Mode>(() => readPref<Mode>(groundKey, def.singleMode));
+  const [ground, pickGround] = useGround(product, collection?.id);
   const { flags, dirty, exportFlags } = flagsApi;
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -97,11 +96,6 @@ export function LibraryView({
       alert('Couldn’t build the zip — check your connection and try again.');
     }
     setZip(null);
-  }
-
-  function pickGround(m: Mode) {
-    setGround(m);
-    writePref(groundKey, m);
   }
 
   const noun = collection?.noun ?? 'asset';

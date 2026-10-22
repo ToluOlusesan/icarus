@@ -24,6 +24,9 @@ export interface CollectionDef {
   noun: string;
   /** Known sub-folders, in display order, with friendly labels. */
   groups?: GroupDef[];
+  /** Ground single images start on, when it differs from the product default
+   *  (e.g. white type lockups that vanish on light). */
+  ground?: Mode;
 }
 
 export interface BoardCopy {
@@ -66,7 +69,33 @@ export const PRODUCTS: ProductDef[] = [
       { id: 'app-icons', label: 'App icons', paired: true, layout: 'tile', noun: 'icon' },
       { id: 'icons', label: 'Icons', paired: false, layout: 'tile', noun: 'icon' },
       { id: 'illustrations', label: 'Illustrations', paired: false, layout: 'wide', noun: 'illustration' },
-      { id: 'backoffice', label: 'Backoffice', paired: false, layout: 'tile', noun: 'asset' },
+      {
+        id: 'the-ascent',
+        label: 'The Ascent',
+        paired: false,
+        layout: 'wide',
+        noun: 'asset',
+        ground: 'dark',
+        groups: [
+          { id: 'objects', label: '3D objects' },
+          { id: 'glass-discs', label: 'Glass discs' },
+          { id: 'scenes', label: 'Scenes & posters' },
+          { id: 'banners', label: 'Banners' },
+          { id: 'type-and-marks', label: 'Type & marks' },
+        ],
+      },
+      {
+        id: 'pitch-deck',
+        label: 'Pitch deck',
+        paired: false,
+        layout: 'tile',
+        noun: 'icon',
+        groups: [
+          { id: 'orange', label: 'Orange glass' },
+          { id: 'teal', label: 'Teal glass' },
+        ],
+      },
+      { id: 'backoffice', label: 'Backoffice', paired: false, layout: 'tile', noun: 'icon' },
     ],
     boards: {
       announcement: {
@@ -134,6 +163,7 @@ export const PRODUCTS: ProductDef[] = [
           { id: 'coins-and-crypto', label: 'Coins & crypto' },
         ],
       },
+      { id: 'social-media', label: 'Social media', paired: false, layout: 'tile', noun: 'icon' },
     ],
     boards: {
       announcement: {
