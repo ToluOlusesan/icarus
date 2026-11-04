@@ -1,5 +1,26 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { ComponentType, CSSProperties } from 'react';
+import type { IconProps } from '@mingcute/react';
+import {
+  AnnouncementRegular,
+  CelebrateRegular,
+  InformationRegular,
+  NotificationRegular,
+  QuoteLeftRegular,
+  RulerRegular,
+  SparklesRegular,
+  TrophyRegular,
+} from '@mingcute/react/core-regular';
+import {
+  AnnouncementFilled,
+  CelebrateFilled,
+  InformationFilled,
+  NotificationFilled,
+  QuoteLeftFilled,
+  RulerFilled,
+  SparklesFilled,
+  TrophyFilled,
+} from '@mingcute/react/core-filled';
 import type { Asset, ArtTransform, FrameId, Mode, ProductId } from '../types';
 import { IDENTITY_TRANSFORM } from '../types';
 import { FRAMES, FRAME_GROUPS, frameDef } from '../lib/frames';
@@ -17,6 +38,18 @@ import { CANVAS_FRAMES } from './frames/Boards';
 import { Gizmo } from './frames/Gizmo';
 
 const BOTH: Mode[] = ['light', 'dark'];
+
+/** Each frame's glyph in the dock: regular at rest, filled when picked. */
+const FRAME_ICON: Record<FrameId, [ComponentType<IconProps>, ComponentType<IconProps>]> = {
+  spotlight: [SparklesRegular, SparklesFilled],
+  info: [InformationRegular, InformationFilled],
+  notification: [NotificationRegular, NotificationFilled],
+  achievement: [TrophyRegular, TrophyFilled],
+  sizes: [RulerRegular, RulerFilled],
+  announcement: [AnnouncementRegular, AnnouncementFilled],
+  celebration: [CelebrateRegular, CelebrateFilled],
+  statement: [QuoteLeftRegular, QuoteLeftFilled],
+};
 
 /**
  * Continuously fit the stage subject (device pair, ruler or design board)
@@ -233,18 +266,31 @@ export function PreviewView({
           )}
         </div>
 
-        <div className="stage__frames">
+        <nav className="dock" aria-label="Frames">
           {FRAME_GROUPS.map(({ group, frames }) => (
-            <div key={group} className="stage__fgroup">
-              <span className="stage__flabel">{group}</span>
-              {frames.map((f) => (
-                <button key={f.id} className={`fpill ${f.id === frame ? 'is-on' : ''}`} onClick={() => onFrame(f.id)}>
-                  {f.name}
-                </button>
-              ))}
+            <div key={group} className="dock__group" role="group" aria-label={group}>
+              <span className="dock__label">{group}</span>
+              <div className="dock__row">
+                {frames.map((f) => {
+                  const on = f.id === frame;
+                  const Icon = FRAME_ICON[f.id][on ? 1 : 0];
+                  return (
+                    <button
+                      key={f.id}
+                      className={`dock__item ${on ? 'is-on' : ''}`}
+                      aria-pressed={on}
+                      title={`${f.name} (${FRAMES.indexOf(f) + 1})`}
+                      onClick={() => onFrame(f.id)}
+                    >
+                      <Icon size={16} color={on ? 'var(--accent-hi)' : undefined} />
+                      <span>{f.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           ))}
-        </div>
+        </nav>
       </div>
 
       {flagging && (

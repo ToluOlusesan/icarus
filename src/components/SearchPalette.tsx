@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { ArrowRight, MagnifyingGlass, SquaresFour } from '@phosphor-icons/react';
+import { ArrowRightRegular, SearchRegular } from '@mingcute/react/core-regular';
+import { GridFilled } from '@mingcute/react/core-filled';
 import type { Asset, ProductId } from '../types';
 import { PRODUCTS, productDef } from '../lib/products';
 import { ASSETS, assetsOf, collectionsOf, findCollection, groupLabel, isPaired, thumbFor } from '../lib/catalog';
@@ -94,7 +95,7 @@ export function SearchPalette({ scope, onClose }: { scope?: ProductId; onClose: 
     <div className="veil veil--top" onClick={onClose}>
       <div className="palette" role="dialog" aria-modal="true" aria-label="Search" onClick={(e) => e.stopPropagation()}>
         <label className="palette__field">
-          <MagnifyingGlass size={18} />
+          <SearchRegular size={18} />
           <input
             autoFocus
             value={q}
@@ -124,7 +125,7 @@ export function SearchPalette({ scope, onClose }: { scope?: ProductId; onClose: 
                 {item.kind === 'collection' ? (
                   <>
                     <span className={`palette__icon palette__icon--${item.product}`}>
-                      <SquaresFour size={16} weight="fill" />
+                      <GridFilled size={16} />
                     </span>
                     <span className="palette__text">
                       <span className="palette__name">{item.label}</span>
@@ -144,7 +145,7 @@ export function SearchPalette({ scope, onClose }: { scope?: ProductId; onClose: 
                     </span>
                   </>
                 )}
-                <ArrowRight className="palette__go" size={14} weight="bold" />
+                <ArrowRightRegular className="palette__go" size={14} />
               </button>
             ))
           )}

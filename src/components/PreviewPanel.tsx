@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { CaretDown, CaretLeft, CaretRight, CopySimple, DownloadSimple, Flag } from '@phosphor-icons/react';
+import { CopyRegular, DownloadRegular, DownRegular, Flag1Regular, LeftRegular, RightRegular } from '@mingcute/react/core-regular';
+import { Flag1Filled } from '@mingcute/react/core-filled';
 import type { Asset, Mode, ProductId } from '../types';
 import { assetsOf, collectionsOf, findCollection, groupLabel, thumbFor } from '../lib/catalog';
 import type { Flag as FlagRecord } from '../lib/flags';
@@ -55,7 +56,7 @@ export function PreviewPanel({
         title={paired ? `Copy the ${m} PNG` : 'Copy the PNG'}
         onClick={() => onCopy(m)}
       >
-        {state === 'Copied' ? <CheckDraw size={14} /> : <CopySimple size={14} />}
+        {state === 'Copied' ? <CheckDraw size={14} /> : <CopyRegular size={14} />}
         {state ?? label}
       </button>
     );
@@ -70,17 +71,17 @@ export function PreviewPanel({
         </div>
         <div className="pcard__nav">
           <button title="Previous (←)" onClick={() => onStep(-1)} disabled={assets.length < 2}>
-            <CaretLeft size={14} weight="bold" />
+            <LeftRegular size={14} />
           </button>
           <button title="Next (→)" onClick={() => onStep(1)} disabled={assets.length < 2}>
-            <CaretRight size={14} weight="bold" />
+            <RightRegular size={14} />
           </button>
         </div>
       </header>
 
       <div className="pactions">
         <button className="btn btn--primary" onClick={onDownload}>
-          <DownloadSimple size={15} weight="bold" />
+          <DownloadRegular size={15} />
           Download
         </button>
         <div className="pactions__row">
@@ -90,7 +91,7 @@ export function PreviewPanel({
             title={flag ? 'Remove review flag' : 'Flag for review'}
             onClick={onFlag}
           >
-            <Flag size={14} weight={flag ? 'fill' : 'regular'} />
+            {flag ? <Flag1Filled size={14} /> : <Flag1Regular size={14} />}
           </button>
         </div>
         {flag && (
@@ -117,7 +118,7 @@ export function PreviewPanel({
               </option>
             ))}
           </select>
-          <CaretDown size={11} weight="bold" />
+          <DownRegular size={11} />
         </span>
         <div className="thumbs" ref={gridRef}>
           {assets.map((a) => (

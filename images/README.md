@@ -15,8 +15,7 @@ images/
   and stem, plus `-dark`: `icons/lightmode/finance/wallet.png` ↔
   `icons/darkmode/finance/wallet-dark.png`. A missing twin is shown in red. It's
   a defect to fix, not a warning to ignore.
-- **Groups** are just sub-folders. They become filter chips and section
-  headings. Nest freely; the app reads every level.
+- **Groups** are just sub-folders. They become section headings. Nest freely; the app reads every level.
 - **Names** are kebab-case, lowercase, with variants as suffixes, most general
   first (`mail.png`, `mail-gold.png`, `mail-teal.png`), so related assets sit
   together in the grid.

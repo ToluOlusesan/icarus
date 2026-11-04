@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FrameId, ProductId } from '../types';
-import { isProduct } from './products';
+import { isBrandCategory, isProduct, type BrandCategoryId } from './products';
 import { FRAMES } from './frames';
 
 /**
@@ -9,8 +9,13 @@ import { FRAMES } from './frames';
  *   #/                                   welcome
  *   #/<product>                          library, first collection
  *   #/<product>/<collection>             library
+ *   #/<product>/<category>               a brand shelf (merch, kits, guidelines)
+ *   #/<product>/<category>/<entry>       one entry on a shelf, open
  *   #/<product>/preview/<frame>/<asset>  preview (asset id is URI-encoded)
- *   #/<product>/review                   review queue
+ *   #/admin                              Studio home
+ *   #/admin/upload[/<draft>]             upload 3D assets (or resume a draft)
+ *   #/admin/brand/<product>/<category>[/<entry>|new]   brand category editor
+ *   #/admin/history · #/admin/access
  *
  * Moving between screens pushes history so Back works; tweaks inside a screen
  * (frame, selected asset) replace the entry so they don't flood it.
@@ -18,15 +23,29 @@ import { FRAMES } from './frames';
 export type Route =
   | { view: 'home' }
   | { view: 'library'; product: ProductId; collection?: string }
+  | { view: 'category'; product: ProductId; category: BrandCategoryId; item?: string }
   | { view: 'preview'; product: ProductId; frame: FrameId; asset?: string }
-  | { view: 'review'; product: ProductId };
+  | { view: 'admin'; page: StudioPage; product?: ProductId; category?: BrandCategoryId; item?: string };
+
+export type StudioPage = 'home' | 'upload' | 'brand' | 'history' | 'access';
+const STUDIO_PAGES: StudioPage[] = ['home', 'upload', 'brand', 'history', 'access'];
 
 const isFrame = (s: string | undefined): s is FrameId => FRAMES.some((f) => f.id === s);
 
 export function parse(hash: string): Route {
-  const [product, a, b, c] = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const [product, a, b, c, d] = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (product === 'admin') {
+    const page = STUDIO_PAGES.includes(a as StudioPage) ? (a as StudioPage) : 'home';
+    if (page === 'upload') return { view: 'admin', page, item: b ? decodeURIComponent(b) : undefined };
+    if (page === 'brand') {
+      const p = isProduct(b) ? b : 'rise';
+      return { view: 'admin', page, product: p, category: isBrandCategory(c) ? c : 'merch', item: d ? decodeURIComponent(d) : undefined };
+    }
+    return { view: 'admin', page };
+  }
   if (!isProduct(product)) return { view: 'home' };
-  if (a === 'review') return { view: 'review', product };
+  if (a === 'review') return { view: 'library', product }; // Review moved into Studio › History
+  if (isBrandCategory(a)) return { view: 'category', product, category: a, item: b ? decodeURIComponent(b) : undefined };
   if (a === 'preview') {
     return {
       view: 'preview',
@@ -44,8 +63,15 @@ export function format(route: Route): string {
       return '#/';
     case 'library':
       return `#/${route.product}${route.collection ? `/${encodeURIComponent(route.collection)}` : ''}`;
-    case 'review':
-      return `#/${route.product}/review`;
+    case 'category':
+      return `#/${route.product}/${route.category}${route.item ? `/${encodeURIComponent(route.item)}` : ''}`;
+    case 'admin': {
+      const enc = (x?: string) => (x ? `/${encodeURIComponent(x)}` : '');
+      if (route.page === 'home') return '#/admin';
+      if (route.page === 'upload') return `#/admin/upload${enc(route.item)}`;
+      if (route.page === 'brand') return `#/admin/brand/${route.product ?? 'rise'}/${route.category ?? 'merch'}${enc(route.item)}`;
+      return `#/admin/${route.page}`;
+    }
     case 'preview':
       return `#/${route.product}/preview/${route.frame}${route.asset ? `/${encodeURIComponent(route.asset)}` : ''}`;
   }

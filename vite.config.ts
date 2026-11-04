@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { originals } from './vite-plugin-originals';
+import { backoffice } from './vite-plugin-backoffice';
 
 export default defineConfig(async ({ mode }) => {
   // Where the full-resolution originals are served from. Unset: copied into
@@ -28,6 +29,7 @@ export default defineConfig(async ({ mode }) => {
     },
     plugins: [
       react(),
+      backoffice(),
       originals({ external: Boolean(VITE_ORIGINALS_BASE) }),
       // Generates the low-res display thumbnails (?format=webp&w=…) at build
       // time; originals stay untouched for downloads and the zip.

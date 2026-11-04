@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CopySimple, DownloadSimple, Eye, Flag as FlagIcon, Warning } from '@phosphor-icons/react';
+import { CopyRegular, DownloadRegular, EyeRegular, Flag1Regular } from '@mingcute/react/core-regular';
+import { Flag1Filled, WarningFilled } from '@mingcute/react/core-filled';
 import type { Asset, Mode } from '../types';
 import type { Flag } from '../lib/flags';
 import { singleVariant } from '../lib/catalog';
@@ -16,7 +17,7 @@ function Swatch({ asset, mode }: { asset: Asset; mode: Mode }) {
         <img src={v.thumb} alt="" loading="lazy" decoding="async" />
       ) : (
         <span className="acard__missing">
-          <Warning size={15} weight="bold" />
+          <WarningFilled size={15} />
           No {mode}
         </span>
       )}
@@ -80,12 +81,12 @@ export function AssetCard({
               className="acard__review"
               title={[flag.by && `Flagged by ${flag.by}`, flag.note, flag.at].filter(Boolean).join(' — ')}
             >
-              <FlagIcon size={11} weight="fill" />
+              <Flag1Filled size={11} />
               Review
             </span>
           ) : missing ? (
             <span className="acard__flag" title={`No ${missing}-mode file for this icon`}>
-              <Warning size={11} weight="bold" />
+              <WarningFilled size={11} />
               {missing} missing
             </span>
           ) : (
@@ -97,16 +98,16 @@ export function AssetCard({
 
       <div className="acard__actions" onClick={(e) => e.stopPropagation()}>
         <button title="Preview" onClick={onPreview}>
-          <Eye size={15} />
+          <EyeRegular size={15} />
         </button>
         <button className={flag ? 'is-flagged' : ''} title={flag ? 'Remove review flag' : 'Flag for review'} onClick={onFlag}>
-          <FlagIcon size={15} weight={flag ? 'fill' : 'regular'} />
+          {flag ? <Flag1Filled size={15} /> : <Flag1Regular size={15} />}
         </button>
         <button className={copied ? 'is-copied' : ''} title="Copy PNG" onClick={copy}>
-          {copied ? <CheckDraw size={15} /> : <CopySimple size={15} />}
+          {copied ? <CheckDraw size={15} /> : <CopyRegular size={15} />}
         </button>
         <button title={`Download ${asset.name}`} onClick={() => downloadAsset(asset)}>
-          <DownloadSimple size={15} />
+          <DownloadRegular size={15} />
         </button>
       </div>
     </article>

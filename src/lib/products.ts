@@ -47,10 +47,10 @@ export interface ProductDef {
   singleMode: Mode;
   /** Which variant the design boards use when an asset has both. */
   boardMode: Mode;
-  /** `object-position` for the banner art inside its wide strip. */
-  bannerPosition: string;
   /** Background of the welcome tile behind the product's mark. */
   tileGround: string;
+  /** Height of the wordmark atop the product page — the logos differ in aspect. */
+  logoHeight: number;
   collections: CollectionDef[];
   boards: BoardCopy;
 }
@@ -63,8 +63,8 @@ export const PRODUCTS: ProductDef[] = [
     tagline: 'Savings, plans and investing',
     singleMode: 'light',
     boardMode: 'light',
-    bannerPosition: '50% 38%',
     tileGround: 'linear-gradient(155deg, #3FC3CD 0%, #10AEBB 46%, #01949F 100%)',
+    logoHeight: 28,
     collections: [
       { id: 'app-icons', label: 'App icons', paired: true, layout: 'tile', noun: 'icon' },
       { id: 'icons', label: 'Icons', paired: false, layout: 'tile', noun: 'icon' },
@@ -116,8 +116,8 @@ export const PRODUCTS: ProductDef[] = [
     tagline: 'Global and local stocks',
     singleMode: 'dark',
     boardMode: 'dark',
-    bannerPosition: '50% 58%',
     tileGround: 'radial-gradient(120% 100% at 50% 0%, #17171A 0%, #000 60%)',
+    logoHeight: 32,
     collections: [
       {
         id: 'icons',
@@ -184,8 +184,8 @@ export const PRODUCTS: ProductDef[] = [
     tagline: 'Liquidity, watchlists and wallets',
     singleMode: 'dark',
     boardMode: 'dark',
-    bannerPosition: '50% 52%',
     tileGround: '#0B0805',
+    logoHeight: 19,
     collections: [
       { id: 'icons', label: 'Icons', paired: false, layout: 'tile', noun: 'icon' },
       { id: 'illustrations', label: 'Illustrations', paired: false, layout: 'wide', noun: 'illustration' },
@@ -203,6 +203,26 @@ export const PRODUCTS: ProductDef[] = [
     },
   },
 ];
+
+/**
+ * The shelves on every product page. `assets` is the images/ library; the
+ * brand shelves stay empty until the brand team fills them from the
+ * backoffice. Their ids are URL segments (`#/hisa/merch`) and win over a
+ * collection folder with the same name, so don't name a collection after one.
+ */
+export const CATEGORIES = [
+  { id: 'assets', label: '3D assets' },
+  { id: 'merch', label: 'Brand Merch' },
+  { id: 'kits', label: 'Brand Kits' },
+  { id: 'guidelines', label: 'Brand Guidelines' },
+] as const;
+
+export type CategoryId = (typeof CATEGORIES)[number]['id'];
+/** The shelves with no content yet. */
+export type BrandCategoryId = Exclude<CategoryId, 'assets'>;
+
+export const isBrandCategory = (s: string | undefined): s is BrandCategoryId =>
+  s !== 'assets' && CATEGORIES.some((c) => c.id === s);
 
 const BY_ID = Object.fromEntries(PRODUCTS.map((p) => [p.id, p])) as Record<ProductId, ProductDef>;
 export const productDef = (id: ProductId): ProductDef => BY_ID[id];

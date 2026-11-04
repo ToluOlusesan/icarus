@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import ORIGINALS from 'virtual:icarus-originals';
 import type { Asset, Mode, ProductId, Variant } from '../types';
 import { isProduct, productDef, type CollectionDef, type GroupDef } from './products';
+import { subscribeLibrary, type Library, type OverlayAsset } from './shelf';
 
 /**
  * The library is the images/ folder — no database, no uploads, no state:
@@ -19,6 +21,10 @@ import { isProduct, productDef, type CollectionDef, type GroupDef } from './prod
  *
  * `images/<product>/brand/` holds logos, tiles and banners — not library
  * assets — and is excluded here (see brand.ts).
+ *
+ * On top of images/, Studio keeps an *overlay* of assets it has added or
+ * replaced (server/library.mjs). `applyLibrary()` merges it in at load and
+ * again after every publish or undo, so uploads go live without a rebuild.
  */
 
 /** `''` in dev (root-relative), `.` in a self-hosted build, or an external host. */
@@ -48,7 +54,8 @@ export const prettify = (stem: string) =>
     .map((w) => (ACRONYMS.has(w.toLowerCase()) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)))
     .join(' ');
 
-const byId = new Map<string, Asset>();
+/** What images/ holds, untouched by Studio. */
+const baseById = new Map<string, Asset>();
 /** Collections found on disk that products.ts doesn't describe yet. */
 const discovered = new Map<ProductId, Map<string, CollectionDef>>();
 
@@ -99,19 +106,80 @@ for (const rel of ORIGINALS) {
     thumb: thumbs[`../../images/${rel}`] ?? url,
   };
 
-  let asset = byId.get(id);
+  let asset = baseById.get(id);
   if (!asset) {
     asset = { id, product, collection, group, name: prettify(stem) };
-    byId.set(id, asset);
+    baseById.set(id, asset);
   }
   asset[mode] = variant;
 }
 
-export const ASSETS: Asset[] = [...byId.values()].sort((a, b) =>
-  a.name.localeCompare(b.name, undefined, { numeric: true }),
-);
+const sortAssets = (xs: Iterable<Asset>) => [...xs].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+/** The live library: images/ with Studio's overlay merged in. */
+let byId = new Map(baseById);
+export let ASSETS: Asset[] = sortAssets(byId.values());
+export let TOTAL = ASSETS.length;
+
+function overlayVariant(rec: OverlayAsset, mode: Mode, paired: boolean): Variant | undefined {
+  const v = rec[mode];
+  if (!v) return undefined;
+  const file = `${rec.stem}${mode === 'dark' ? '-dark' : ''}.${v.ext.toLowerCase()}`;
+  const dir = [rec.collection, paired && `${mode}mode`, rec.group].filter(Boolean).join('/');
+  return { file, path: `${dir}/${file}`, ext: v.ext, url: v.url, thumb: v.thumb };
+}
+
+let version = 0;
+const listeners = new Set<() => void>();
+
+/** Merge Studio's overlay over images/. Re-renders every `useCatalog()` reader. */
+export function applyLibrary(lib: Library) {
+  for (const c of Object.values(lib.collections ?? {})) {
+    if (productDef(c.product).collections.some((k) => k.id === c.id)) continue;
+    const map = discovered.get(c.product) ?? new Map<string, CollectionDef>();
+    discovered.set(c.product, map);
+    const def = map.get(c.id) ?? { id: c.id, label: c.label, paired: c.paired, layout: 'tile' as const, noun: 'asset' };
+    def.label = c.label;
+    def.paired = def.paired || c.paired;
+    map.set(c.id, def);
+  }
+  const next = new Map(baseById);
+  for (const rec of Object.values(lib.assets ?? {})) {
+    const base = baseById.get(rec.id);
+    const paired = !!collectionDef(rec.product, rec.collection, false).paired;
+    next.set(rec.id, {
+      id: rec.id,
+      product: rec.product,
+      collection: rec.collection,
+      group: rec.group,
+      name: rec.name || base?.name || prettify(rec.stem),
+      light: overlayVariant(rec, 'light', paired) ?? base?.light,
+      dark: overlayVariant(rec, 'dark', paired) ?? base?.dark,
+    });
+  }
+  byId = next;
+  ASSETS = sortAssets(byId.values());
+  TOTAL = ASSETS.length;
+  memo.clear();
+  version++;
+  listeners.forEach((l) => l());
+}
+subscribeLibrary(applyLibrary);
+
+/** Re-render when the library changes (a Studio publish or undo). */
+export function useCatalog() {
+  const [, set] = useState(version);
+  useEffect(() => {
+    const l = () => set(version);
+    listeners.add(l);
+    return () => void listeners.delete(l);
+  }, []);
+  return version;
+}
 
 export const assetById = (id: string | undefined): Asset | undefined => (id ? byId.get(id) : undefined);
+/** The images/ version of an asset, before any Studio change. */
+export const baseAssetById = (id: string | undefined): Asset | undefined => (id ? baseById.get(id) : undefined);
 
 /** Configured collections first (even when empty — the empty state says where files go), then discovered ones. */
 export function collectionsOf(product: ProductId): CollectionDef[] {
@@ -152,8 +220,6 @@ export const isPaired = (asset: Asset): boolean => !!findCollection(asset.produc
 export const isIncomplete = (asset: Asset): boolean => isPaired(asset) && (!asset.light || !asset.dark);
 
 export const productCount = (product: ProductId): number => assetsOf(product).length;
-
-export const TOTAL = ASSETS.length;
 
 /** The lone file of a single-image asset (or the light file of a pair). */
 export const singleVariant = (asset: Asset): Variant => (asset.light ?? asset.dark)!;

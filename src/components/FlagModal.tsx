@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Flag, X } from '@phosphor-icons/react';
+import { CloseRegular, Flag1Regular } from '@mingcute/react/core-regular';
 import type { Asset } from '../types';
 import { thumbFor } from '../lib/catalog';
 import { getAuthor, saveAuthor } from '../lib/flags';
@@ -32,7 +32,7 @@ export function FlagModal({
     <div className="veil" onClick={onClose}>
       <div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <button className="modal__close" title="Close" onClick={onClose}>
-          <X size={16} weight="bold" />
+          <CloseRegular size={16} />
         </button>
 
         <div className="modal__head">
@@ -69,7 +69,7 @@ export function FlagModal({
         <div className="modal__actions">
           <button className="btn btn--ghost" onClick={onClose}>Cancel</button>
           <button className="btn btn--primary" onClick={submit}>
-            <Flag size={15} weight="bold" />
+            <Flag1Regular size={15} />
             Flag asset
           </button>
         </div>

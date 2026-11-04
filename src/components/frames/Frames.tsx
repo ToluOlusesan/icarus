@@ -1,4 +1,5 @@
-import { SlidersHorizontal, Sparkle, StackSimple, CircleHalf } from '@phosphor-icons/react';
+import { BrightnessRegular, LayersRegular, Settings6Regular } from '@mingcute/react/core-regular';
+import { SparklesFilled } from '@mingcute/react/core-filled';
 import type { Asset, Mode, ProductId } from '../../types';
 import { uiTheme } from '../../lib/theme';
 import { thumbFor } from '../../lib/catalog';
@@ -73,9 +74,9 @@ export function InfoFrame({ asset, mode }: FrameProps) {
   const t = uiTheme(mode);
   const chip = mode === 'dark' ? '#1B1C1F' : '#F1F2F4';
   const rows = [
-    { Icon: SlidersHorizontal, title: 'Arrange it your way', sub: 'Move things around until the order feels right to you.' },
-    { Icon: StackSimple, title: 'Grows as you go', sub: 'Add as much as you like — it scales without clutter.' },
-    { Icon: CircleHalf, title: 'Reads well anywhere', sub: 'Tuned for light and dark, at every size.' },
+    { Icon: Settings6Regular, title: 'Arrange it your way', sub: 'Move things around until the order feels right to you.' },
+    { Icon: LayersRegular, title: 'Grows as you go', sub: 'Add as much as you like — it scales without clutter.' },
+    { Icon: BrightnessRegular, title: 'Reads well anywhere', sub: 'Tuned for light and dark, at every size.' },
   ];
   return (
     <div className="frame" style={{ background: t.bg, color: t.ink }}>
@@ -157,7 +158,7 @@ export function AchievementFrame({ asset, mode }: FrameProps) {
           <img src={thumbFor(asset, mode)} alt="" />
         </div>
         <div className="ac__eyebrow" style={{ color: t.faint }}>
-          <Sparkle size={13} weight="fill" /> Unlocked
+          <SparklesFilled size={13} /> Unlocked
         </div>
         <div className="ac__title" style={{ color: t.ink }}>New item earned</div>
         <div className="ac__text" style={{ color: t.sub }}>Nice work — it’s been added to your collection.</div>
