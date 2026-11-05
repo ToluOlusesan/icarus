@@ -3,9 +3,38 @@ import type { ProductId } from '../types';
 import type { BrandCategoryId } from './products';
 
 /**
- * Client for the Studio API (server/api.mjs). Same origin in dev and
- * production, so paths are relative; the session is an HttpOnly cookie.
+ * Client for the Studio API (supabase/functions/_shared/api.mjs).
+ *
+ * In dev (and `npm start`) it is on the same origin, at /api. In production
+ * the site is static and the API is a Supabase Edge Function on another
+ * domain: VITE_API_BASE points there (…supabase.co/functions/v1). Cookies
+ * don't cross domains, so the session is a token kept in localStorage and
+ * sent as the X-Icarus-Session header.
  */
+const API_BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/+$/, '');
+/** Absolute URL for an API path such as `/api/entries`. */
+export const apiUrl = (path: string) => (/^https?:/.test(path) ? path : `${API_BASE}${path}`);
+
+const TOKEN_KEY = 'icarus-session';
+let token: string | null = (() => {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+})();
+function setToken(t: string | null | undefined) {
+  if (t === undefined) return;
+  token = t;
+  try {
+    if (t) localStorage.setItem(TOKEN_KEY, t);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* private mode: the session lasts this tab */
+  }
+}
+/** Headers that carry the session. */
+export const authHeaders = (): Record<string, string> => (token ? { 'X-Icarus-Session': token } : {});
 
 export interface FileRef {
   id: string;
@@ -162,16 +191,20 @@ export class ApiError extends Error {
 async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   let r: Response;
   try {
-    r = await fetch(path, {
+    r = await fetch(apiUrl(path), {
       credentials: 'same-origin',
       ...init,
-      headers: { ...(typeof init.body === 'string' && { 'Content-Type': 'application/json' }), ...init.headers },
+      headers: { ...(typeof init.body === 'string' && { 'Content-Type': 'application/json' }), ...authHeaders(), ...init.headers },
     });
   } catch {
-    throw new ApiError(0, 'Can’t reach the Icarus server. Is it running?');
+    throw new ApiError(0, 'Can’t reach the Icarus server. Check your connection and try again.');
   }
   const data = await r.json().catch(() => ({}));
-  if (r.status === 401 && !path.startsWith('/api/session')) setSession({ role: null, name: null });
+  if (r.status === 401 && !path.startsWith('/api/session')) {
+    setToken(null);
+    setSession({ role: null, name: null });
+  }
+  if (r.ok && typeof data.token === 'string') setToken(data.token);
   if (!r.ok) throw new ApiError(r.status, data.error ?? `Request failed (${r.status}).`);
   return data as T;
 }
@@ -189,7 +222,7 @@ export const listEntries = (q: { product?: ProductId; category?: BrandCategoryId
 };
 
 export const countDownload = (id: string) =>
-  fetch(`/api/entries/${encodeURIComponent(id)}/downloads`, { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+  fetch(apiUrl(`/api/entries/${encodeURIComponent(id)}/downloads`), { method: 'POST', credentials: 'same-origin', headers: authHeaders() }).catch(() => {});
 
 export const createEntry = (draft: EntryDraft) => post<{ entry: Entry }>('/api/entries', draft).then((d) => (bump(), d.entry));
 export const updateEntry = (id: string, patch: Partial<EntryDraft>) =>
@@ -200,28 +233,84 @@ export const publishShelf = (product: ProductId, category: BrandCategoryId) =>
 
 /* ---------- uploads ---------- */
 
-/** Upload one file with progress. `asset` runs the 3D-library compression and makes a thumbnail. */
-export function uploadFile(file: File, onProgress?: (fraction: number) => void, { asset = false } = {}): Promise<FileRef> {
+interface UploadTarget {
+  url: string;
+  method: string;
+  headers: Record<string, string>;
+}
+
+/** PUT bytes to where the API said, with progress. */
+function put(target: UploadTarget, body: Blob, onProgress?: (fraction: number) => void): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `/api/uploads${asset ? '?asset=1' : ''}`);
-    xhr.withCredentials = true;
-    xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
-    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    xhr.open(target.method || 'PUT', apiUrl(target.url));
+    for (const [k, v] of Object.entries(target.headers ?? {})) xhr.setRequestHeader(k, v);
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
     xhr.onload = () => {
-      let data: { file?: FileRef; error?: string } = {};
+      if (xhr.status >= 200 && xhr.status < 300) return resolve();
+      let msg = '';
       try {
-        data = JSON.parse(xhr.responseText);
+        const d = JSON.parse(xhr.responseText);
+        msg = d.error || d.message || '';
       } catch {
         /* not JSON */
       }
-      if (xhr.status >= 200 && xhr.status < 300 && data.file) resolve(data.file);
-      else reject(new ApiError(xhr.status, data.error ?? `Upload failed (${xhr.status}).`));
+      reject(new ApiError(xhr.status, msg ? `Upload failed: ${msg}` : `Upload failed (${xhr.status}).`));
     };
-    xhr.onerror = () => reject(new ApiError(0, 'Upload failed — check the server is running.'));
-    xhr.send(file);
+    xhr.onerror = () => reject(new ApiError(0, 'Upload failed — check your connection and try again.'));
+    xhr.send(body);
   });
+}
+
+/**
+ * A 3D render's on-screen copy: at most 512 px on the long side, WebP where
+ * the browser can encode it (PNG otherwise), plus the original's pixel size.
+ */
+async function assetPreview(file: File): Promise<{ thumb: Blob; width: number; height: number }> {
+  let bmp: ImageBitmap;
+  try {
+    bmp = await createImageBitmap(file);
+  } catch {
+    throw new ApiError(400, `${file.name} isn’t an image this browser can read.`);
+  }
+  const { width, height } = bmp;
+  const k = Math.min(1, 512 / Math.max(width, height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width * k));
+  canvas.height = Math.max(1, Math.round(height * k));
+  const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  bmp.close();
+  const blob = (type: string, q?: number) => new Promise<Blob | null>((r) => canvas.toBlob(r, type, q));
+  let thumb = await blob('image/webp', 0.78);
+  if (!thumb || thumb.type !== 'image/webp') thumb = await blob('image/png');
+  if (!thumb) throw new ApiError(0, `Couldn’t make a preview of ${file.name}.`);
+  return { thumb, width, height };
+}
+
+/**
+ * Upload one file with progress: the API says where the bytes go (Supabase
+ * Storage in production, this server locally), the browser sends them there
+ * directly, then the API records the file. `asset` also makes the 3D
+ * library's display thumbnail.
+ */
+export async function uploadFile(file: File, onProgress?: (fraction: number) => void, { asset = false } = {}): Promise<FileRef> {
+  if (!file.size) throw new ApiError(400, 'That file is empty.');
+  const preview = asset ? await assetPreview(file) : null;
+  const plan = await post<{ ticket: string; file: UploadTarget; thumb?: UploadTarget }>('/api/uploads', {
+    name: file.name,
+    size: file.size,
+    asset,
+    ...(preview && { thumbType: preview.thumb.type }),
+  });
+  await put(plan.file, file, onProgress);
+  if (plan.thumb && preview) await put(plan.thumb, preview.thumb);
+  const done = await post<{ file: FileRef }>('/api/uploads/done', {
+    ticket: plan.ticket,
+    ...(preview && { width: preview.width, height: preview.height, originalSize: file.size }),
+  });
+  return done.file;
 }
 
 /* ---------- 3D library ---------- */
@@ -270,7 +359,13 @@ export const signEveryoneOut = () => post('/api/access/signout-all').then(() => 
 export const getSession = () => api<Session>('/api/session');
 export const signIn = (password: string, name?: string) =>
   post<{ role: Role; name: string | null; needName?: boolean }>('/api/session', { password, name });
-export const signOut = () => api('/api/session', { method: 'DELETE' }).then(() => setSession({ role: null, name: null }));
+export const signOut = () =>
+  api('/api/session', { method: 'DELETE' })
+    .catch(() => {})
+    .then(() => {
+      setToken(null);
+      setSession({ role: null, name: null });
+    });
 
 let sessionCache: Session | undefined;
 const sessionListeners = new Set<(s: Session) => void>();

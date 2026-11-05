@@ -3,10 +3,10 @@ import type { Plugin } from 'vite';
 import { startBackoffice } from './server/backoffice.mjs';
 
 /**
- * Mounts the backoffice API (server/api.mjs) inside Vite's dev and preview
+ * Mounts the backoffice API (supabase/functions/_shared/api.mjs) inside Vite's dev and preview
  * servers, so `npm run dev` is the whole site — library, brand shelves and
- * backoffice — on one port. Production runs the same handler from
- * server/index.mjs.
+ * backoffice — on one port. `npm start` runs the same handler from
+ * server/index.mjs, and production runs it as a Supabase Edge Function.
  */
 export function backoffice(): Plugin {
   let ready: Promise<{ handler: (req: unknown, res: unknown, next: () => void) => void; passwords: () => string }>;

@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ROOT, startBackoffice } from './backoffice.mjs';
-import { typeOf } from './api.mjs';
+import { typeOf } from '../supabase/functions/_shared/shared.mjs';
 
 const PORT = Number(process.env.PORT) || 8787;
 const DIST = path.join(ROOT, 'dist');
@@ -42,16 +42,12 @@ function serveStatic(req, res) {
   });
 
   function send(file, cache, size) {
-    res.writeHead(200, { 'Content-Type': typeOf(file) === 'application/octet-stream' ? guess(file) : typeOf(file), 'Cache-Control': cache, ...(size && { 'Content-Length': size }) });
+    res.writeHead(200, { 'Content-Type': typeOf(file), 'Cache-Control': cache, ...(size && { 'Content-Length': size }) });
     if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file).pipe(res);
   }
 }
 
-const guess = (file) =>
-  ({ '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.ico': 'image/x-icon', '.map': 'application/json' })[
-    path.extname(file).toLowerCase()
-  ] ?? 'application/octet-stream';
 
 http
   .createServer((req, res) => handler(req, res, () => serveStatic(req, res)))

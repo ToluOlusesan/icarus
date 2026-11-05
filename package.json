@@ -8,11 +8,13 @@
     "build": "tsc --noEmit && vite build --logLevel warn && node scripts/report-dist.mjs",
     "preview": "vite preview",
     "start": "node server/index.mjs",
-    "demo": "npm run build && npm start",
+    "demo": "tsc --noEmit && vite build --mode local --logLevel warn && npm start",
     "seed": "node server/seed.mjs",
     "optimize": "node scripts/optimize.mjs",
     "check:assets": "node scripts/check-assets.mjs",
-    "sync:originals": "node scripts/sync-originals.mjs"
+    "sync:originals": "node scripts/sync-originals.mjs",
+    "push:studio": "node scripts/push-studio.mjs",
+    "deploy:api": "node scripts/deploy-api.mjs"
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.0.20",

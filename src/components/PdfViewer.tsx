@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { DownloadRegular, FullscreenRegular, LeftRegular, RightRegular } from '@mingcute/react/core-regular';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
+import { apiUrl, authHeaders } from '../lib/shelf';
 
 /** pdf.js is ~1 MB; load it only when a PDF is actually shown. */
 let lib: Promise<typeof import('pdfjs-dist')> | null = null;
@@ -16,7 +17,7 @@ const loadPdfJs = () =>
  * PDF and hand the page an empty response.
  */
 async function pdfData(fileId: string): Promise<Uint8Array> {
-  const r = await fetch(`/api/blob/${encodeURIComponent(fileId)}`, { credentials: 'same-origin' });
+  const r = await fetch(apiUrl(`/api/blob/${encodeURIComponent(fileId)}`), { credentials: 'same-origin', headers: authHeaders() });
   if (!r.ok) throw new Error(`PDF fetch failed (${r.status})`);
   return new Uint8Array(await r.arrayBuffer());
 }

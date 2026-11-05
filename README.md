@@ -9,16 +9,19 @@ listed, previewed in device and social-board contexts, and downloadable one by
 one, as a collection zip or as a whole-product zip.
 
 The three brand shelves (**Brand Merch**, **Brand Kits**, **Brand
-Guidelines**) are filled from the **backoffice** (`#/admin`), a small local
-Node backend in [`server/`](server/). See [Backoffice](#backoffice).
+Guidelines**) are filled from the **backoffice** (`#/admin`), a small
+backend: [`server/`](server/) locally, a Supabase Edge Function in production.
+See [Backoffice](#backoffice).
 
 ## Run it
 
 ```bash
 npm install
 npm run dev            # local dev — library, brand categories and Studio on one port
-npm run demo           # build, then serve the real site + Studio on :8787
+npm run demo           # build against the local API + data/, then serve it on :8787
 npm start              # serve an existing build on :8787 (LAN address printed)
+npm run push:studio    # copy data/ into Supabase (see Deploying)
+npm run deploy:api     # deploy the Studio API Edge Function
 npm run seed -- --force  # regenerate the shelf content (discards backoffice edits)
 npm run build          # typecheck + static build in dist/ — host it anywhere
 npm run optimize       # shrink new PNGs in place (see below)
@@ -112,7 +115,8 @@ anything can be undone.
   group. Drop PNG/JPG/WebP files. Files pair by stem (`wallet.png` +
   `wallet-dark.png`), non-kebab names are flagged and renamed, missing dark
   twins can be added or sent light-only, and existing assets are replaced.
-  Files are compressed on upload like `npm run optimize`. **Publish** puts
+  The browser makes each render's 512 px preview; the original is stored as
+  uploaded (run `npm run optimize` on files before uploading to shrink them). **Publish** puts
   them live; **Save as draft** parks them on Home.
 - **Brand categories** (`#/admin/brand/<product>/<category>`): Merch items
   (photos, kind, colours, specs, supplier, print-ready files) and Kits
@@ -124,12 +128,22 @@ anything can be undone.
   (*Replace file* / *Clear flag*); this replaces the old Review screen.
 - **Access:** both passwords (show, copy, change), and who has been in Studio.
 
-**How it's built.** [`server/api.mjs`](server/api.mjs) is one dependency-free
-`node:http` handler, mounted inside Vite in dev
-([`vite-plugin-backoffice.ts`](vite-plugin-backoffice.ts)) and served next to
-`dist/` by [`server/index.mjs`](server/index.mjs) in production. State lives
-in `data/` (gitignored): `db.json` (atomic writes), `uploads/`, and `secret`
-(the session-signing key).
+**How it's built.** The API is one dependency-free handler written against
+the web-standard `Request`/`Response`,
+[`supabase/functions/_shared/api.mjs`](supabase/functions/_shared/api.mjs), so
+the same code runs everywhere:
+
+- `npm run dev`: inside Vite ([`vite-plugin-backoffice.ts`](vite-plugin-backoffice.ts)),
+  state in `data/` (gitignored): `db.json` (atomic writes), `uploads/`, and
+  `secret` (the session-signing key). See [`server/store.mjs`](server/store.mjs).
+- `npm start`: the same, next to `dist/` ([`server/index.mjs`](server/index.mjs)).
+- **Production:** a Supabase Edge Function ([`supabase/functions/api`](supabase/functions/api)),
+  state in Supabase ([`supabase-store.mjs`](supabase/functions/_shared/supabase-store.mjs)).
+  See *Deploying* below.
+
+A session is a signed token. The site keeps it in `localStorage` and sends it
+as the `X-Icarus-Session` header, because in production the site and the API
+are on different domains.
 
 **The 3D library and Studio.** `images/` is still the committed library;
 Studio never writes to it. Studio uploads go into an *overlay* (per asset id)
@@ -157,42 +171,58 @@ real PDF.
 
 ## Deploying
 
-`npm run build` produces a static `dist/` with relative paths, so it can be
-hosted anywhere. The build tags the entry script `data-cfasync="false"` so
-Cloudflare's Rocket Loader (on by default behind Brimble) doesn't blank the
-page.
+The site is static: Brimble builds it (`npm install`, `npm run build`, output
+`dist`) and serves `dist/`. Nothing else runs there. The Studio API (sign-in,
+shelves, uploads, history) is a **Supabase Edge Function**, and the full-size
+originals are in **Supabase Storage**. The build tags the entry script
+`data-cfasync="false"` so Cloudflare's Rocket Loader (on by default behind
+Brimble) doesn't blank the page.
 
-**Where the originals live.** The full-resolution files (~280 MB) never go
-through Vite. By default they're copied byte-for-byte into `dist/images/`, and
-the site serves them itself. That's too much for Brimble to publish inside its
-300-second deployment limit, so in production they come from a public
-**Supabase Storage** bucket instead, and the site publishes only the app and
-its thumbnails (~10 MB).
+What lives in the Supabase project (the one in `.env.local`):
 
-One-time setup:
+| What | Where | Updated by |
+| --- | --- | --- |
+| Studio database (entries, file records, history, flags, passwords) | table `icarus_state`, one row | the live site; `npm run push:studio` |
+| Studio uploads | public bucket `studio` (random file names) | the live site; `npm run push:studio` |
+| The API | Edge Function `api` | `npm run deploy:api` |
+| Full-resolution originals (~280 MB) | public bucket `originals` | `npm run sync:originals` |
 
-1. In a Supabase project (the one used for review flags is fine), copy the
-   project URL and the **service_role** (or `sb_secret_…`) key from
-   *Project Settings → API* into `.env.local`:
+`.env.production` points the build at both: `VITE_API_BASE` (the function)
+and `VITE_ORIGINALS_BASE` (the originals). They're public URLs, not secrets.
 
-   ```
-   SUPABASE_URL=https://<project>.supabase.co
-   SUPABASE_SERVICE_ROLE_KEY=<secret key>
-   ```
+**One-time setup** (already done for the current project):
 
-2. `npm run sync:originals`. This creates a public `originals` bucket and
-   uploads `images/` (about 275 MB the first time). At the end it prints the
-   value for step 3.
-3. On Brimble, add the environment variable it printed, then redeploy:
+1. In `.env.local`, set `SUPABASE_URL` and the **service_role** (or
+   `sb_secret_…`) key as `SUPABASE_SERVICE_ROLE_KEY`, from *Project Settings →
+   API*. Never commit the key.
+2. In Supabase → *SQL Editor*, run [`supabase/studio.sql`](supabase/studio.sql).
+3. `npx supabase login` (opens the browser).
+4. `npm run push:studio` copies the local Studio (`data/`, seeded by `npm run
+   dev`) into Supabase.
+5. `npm run deploy:api` deploys the function and sets its secrets. It
+   generates `ICARUS_SECRET` (the session-signing key) once and keeps it in
+   `.env.local`.
+6. `npm run sync:originals` uploads `images/`.
 
-   ```
-   VITE_ORIGINALS_BASE=https://<project>.supabase.co/storage/v1/object/public/originals
-   ```
+**Day to day:**
+- Push to GitHub and Brimble redeploys the site.
+- Re-run `npm run deploy:api` after changing `supabase/functions/`, or when
+  `images/` gains or loses renders (Studio uses that list to know which
+  uploads replace an existing render).
+- Run `npm run sync:originals` before pushing when images change. It only
+  uploads new or changed files; add `--prune` to delete removed ones, or
+  `--dry` to preview.
 
-After that, **whenever images change, run `npm run sync:originals` before
-pushing.** It only uploads new or changed files; add `--prune` to also delete
-removed ones, or `--dry` to preview. The service key stays in `.env.local` and
-is never part of the site.
+**Things to know:**
+- Live edits happen in Supabase, not in `data/`. `npm run push:studio --
+  --force` replaces the live Studio with your local copy, including the
+  passwords, so only use it on purpose.
+- Uploads are capped at 50 MB per file (Supabase's free-plan limit).
+- Uploaded files are public to anyone who has the link, like the originals.
+  Their names are random, so nobody can guess or list them.
+- Free Supabase projects pause after a week without traffic. When that
+  happens the site can't sign in or load originals until the project is
+  resumed from the dashboard.
 
 ## History
 

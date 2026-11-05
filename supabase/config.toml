@@ -1,0 +1,7 @@
+# Supabase CLI settings — only used to deploy the Studio API (npm run deploy:api).
+project_id = "icarus"
+
+[functions.api]
+# The API checks its own sessions (the viewer/studio passwords), so Supabase
+# must let requests through without a Supabase login.
+verify_jwt = false

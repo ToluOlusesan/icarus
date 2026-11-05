@@ -3,6 +3,8 @@
 interface ImportMetaEnv {
   /** Host serving the full-resolution originals; unset = served by the site itself. */
   readonly VITE_ORIGINALS_BASE?: string;
+  /** Where the Studio API lives (a Supabase Edge Function in production); unset = same origin. */
+  readonly VITE_API_BASE?: string;
   readonly VITE_SUPABASE_URL?: string;
   readonly VITE_SUPABASE_ANON_KEY?: string;
 }
