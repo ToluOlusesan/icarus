@@ -32,7 +32,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "sharp": "^0.33.5",
     "typescript": "^5.6.3",
-    "vite": "^5.4.11",
+    "vite": "^8.4.2",
     "vite-imagetools": "^7.1.1"
   },
   "engines": {
